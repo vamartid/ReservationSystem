@@ -4,7 +4,10 @@ import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "available_slots")
+@Table(name = "available_slots",
+        indexes = {
+                @Index(name = "idx_avail_is_reserved_start", columnList = "is_reserved, start_time")
+        })
 public class AvailableSlot {
 
     @Id

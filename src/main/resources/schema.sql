@@ -32,14 +32,20 @@ INSERT INTO users (username, email, password) VALUES
 ('user2', 'janedoe@example.com', 'hashed_password_456'),
 ('user3', 'user123@example.com', 'hashed_password_789');
 
-
 -- Reservations table
 CREATE TABLE reservations (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT NOT NULL,
     slot_id BIGINT NOT NULL,
-    reserved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES users(id),
-    CONSTRAINT fk_slot FOREIGN KEY (slot_id) REFERENCES available_slots(id),
-    CONSTRAINT uc_slot UNIQUE (slot_id) -- ensures a slot is reserved only once
+    reserved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_slot FOREIGN KEY (slot_id) REFERENCES available_slots(id) ON DELETE CASCADE,
+    CONSTRAINT uq_slot UNIQUE (slot_id) -- ensures a slot is reserved only once
 );
+
+-- Indexes for optimization
+CREATE INDEX idx_res_user ON reservations(user_id);
+CREATE INDEX idx_res_slot ON reservations(slot_id);
+
+-- Extra index for availability checks
+CREATE INDEX idx_avail_is_reserved_start ON available_slots(is_reserved, start_time);
